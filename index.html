@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fósiles: ¿Verdad o Mito? | I Medio</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --tierra: #5C3D1E;
+    --arena: #D4A96A;
+    --roca: #8B7355;
+    --hueso: #F5E6C8;
+    --carbon: #2C2416;
+    --musgo: #6B7C4D;
+    --acento: #C17D3C;
+    --timer-full: #D4A96A;
+    --timer-low: #c0392b;
+    --text-secondary: #8B7355;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1208;
+    font-family: 'Crimson Pro', Georgia, serif;
+    color: var(--carbon);
+    min-height: 100vh;
+  }
+
+  .strata-bg {
+    background:
+      repeating-linear-gradient(180deg,
+        rgba(212,169,106,0.06) 0px, rgba(212,169,106,0.06) 2px,
+        transparent 2px, transparent 44px),
+      linear-gradient(160deg, #2C1A08 0%, #3D2510 35%, #1a1208 70%, #251508 100%);
+    min-height: 100vh;
+    padding: 30px 20px 60px;
+  }
+
+  /* ── START SCREEN ── */
+  .start-screen {
+    max-width: 640px;
+    margin: 0 auto;
+    text-align: center;
+    padding: 60px 30px;
+  }
+
+  .fossil-icon {
+    font-size: 5rem;
+    margin-bottom: 20px;
+    display: block;
+    animation: floatIcon 3s ease-in-out infinite;
+  }
+
+  @keyframes floatIcon {
+    0%,100% { transform: translateY(0); }
+    50%      { transform: translateY(-10px); }
+  }
+
+  .start-screen h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    color: var(--arena);
+    line-height: 1.1;
+    text-shadow: 0 2px 20px rgba(212,169,106,0.3);
+    margin-bottom: 8px;
+  }
+
+  .start-screen .subtitle {
+    color: var(--roca);
+    font-style: italic;
+    font-size: 1.05rem;
+    margin-bottom: 40px;
+    letter-spacing: 1px;
+  }
+
+  .rules-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 40px;
+    text-align: left;
+  }
+
+  .rule-chip {
+    background: rgba(212,169,106,0.1);
+    border: 1px solid rgba(212,169,106,0.25);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: var(--hueso);
+    font-size: 0.92rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .rule-chip span { font-size: 1.3rem; }
+
+  .btn-start {
+    background: linear-gradient(135deg, var(--acento), #a0622a);
+    color: var(--hueso);
+    border: none;
+    padding: 16px 48px;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    border-radius: 50px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 20px rgba(193,125,60,0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .btn-start:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(193,125,60,0.5);
+  }
+
+  /* ── QUIZ MAIN ── */
+  .quiz-main {
+    max-width: 720px;
+    margin: 0 auto;
+    display: none;
+  }
+
+  .quiz-main.visible { display: block; }
+
+  /* Header bar */
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    padding: 0 4px;
+  }
+
+  .progress-info {
+    color: var(--arena);
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+  }
+
+  .score-bar {
+    display: flex;
+    gap: 8px;
+    font-size: 0.88rem;
+    color: var(--roca);
+  }
+
+  .score-item { display: flex; align-items: center; gap: 4px; }
+  .score-item.correct { color: #7ec88a; }
+  .score-item.wrong   { color: #e07070; }
+
+  /* Progress dots */
+  .dots-row {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+
+  .dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: rgba(212,169,106,0.2);
+    border: 1px solid rgba(212,169,106,0.3);
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+
+  .dot.active   { background: var(--arena); transform: scale(1.3); }
+  .dot.answered { background: var(--musgo); }
+
+  /* Timer */
+  .timer-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+
+  .timer-ring-container {
+    position: relative;
+    width: 90px; height: 90px;
+  }
+
+  .timer-ring-container svg {
+    transform: rotate(-90deg);
+    width: 90px; height: 90px;
+  }
+
+  .timer-ring-bg  { fill: none; stroke: rgba(212,169,106,0.15); stroke-width: 6; }
+  .timer-ring-arc { fill: none; stroke: var(--arena); stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset 1s linear, stroke 0.5s; }
+
+  .timer-display {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--arena);
+    font-weight: 700;
+    transition: color 0.5s;
+  }
+
+  .timer-display.low { color: #e07070; }
+
+  .timer-controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-left: 16px;
+  }
+
+  .btn-timer {
+    background: rgba(212,169,106,0.15);
+    border: 1px solid rgba(212,169,106,0.3);
+    color: var(--arena);
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 0.2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .btn-timer:hover { background: rgba(212,169,106,0.3); }
+
+  /* Question card */
+  .question-card {
+    background: linear-gradient(145deg, #2e1e0a, #3a2612);
+    border: 1px solid rgba(212,169,106,0.2);
+    border-radius: 20px;
+    padding: 36px 36px 28px;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+    animation: slideIn 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .question-number {
+    font-size: 0.8rem;
+    color: var(--acento);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+  }
+
+  .question-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.1rem, 2.5vw, 1.35rem);
+    color: var(--hueso);
+    line-height: 1.55;
+    margin-bottom: 28px;
+  }
+
+  /* Options */
+  .options-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .option-item {
+    background: rgba(212,169,106,0.07);
+    border: 1.5px solid rgba(212,169,106,0.2);
+    border-radius: 12px;
+    padding: 14px 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: all 0.25s;
+    color: var(--hueso);
+    font-size: 0.97rem;
+    position: relative;
+  }
+
+  .option-item:hover {
+    background: rgba(212,169,106,0.15);
+    border-color: rgba(212,169,106,0.5);
+    transform: translateX(4px);
+  }
+
+  .option-item.selected {
+    background: rgba(212,169,106,0.2);
+    border-color: var(--arena);
+  }
+
+  .option-item .option-letter {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: var(--acento);
+    width: 24px;
+    flex-shrink: 0;
+  }
+
+  .option-tag {
+    position: absolute;
+    right: 14px;
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-style: italic;
+    opacity: 0;
+    transition: opacity 0.3s;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+
+  /* Reveal states */
+  .question-card.reveal-mode .option-item { cursor: default; }
+  .question-card.reveal-mode .option-item:hover { transform: none; }
+
+  .option-item.reveal-correct {
+    background: rgba(126,200,138,0.15) !important;
+    border-color: #7ec88a !important;
+  }
+
+  .option-item.reveal-correct .option-tag {
+    background: rgba(126,200,138,0.2);
+    color: #7ec88a;
+    opacity: 1;
+  }
+
+  .option-item.reveal-myth {
+    background: rgba(224,112,112,0.12) !important;
+    border-color: #e07070 !important;
+  }
+
+  .option-item.reveal-myth .option-tag {
+    background: rgba(224,112,112,0.15);
+    color: #e07070;
+    opacity: 1;
+  }
+
+  .option-item.reveal-similar {
+    background: rgba(212,169,106,0.1) !important;
+    border-color: rgba(212,169,106,0.4) !important;
+  }
+
+  .option-item.reveal-similar .option-tag {
+    background: rgba(212,169,106,0.15);
+    color: var(--arena);
+    opacity: 1;
+  }
+
+  /* Hint */
+  .hint-area { margin-bottom: 20px; }
+
+  .btn-hint {
+    background: transparent;
+    border: 1px dashed rgba(212,169,106,0.4);
+    color: var(--roca);
+    padding: 8px 20px;
+    border-radius: 20px;
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-hint:hover:not(.used) {
+    border-color: var(--arena);
+    color: var(--arena);
+  }
+
+  .btn-hint.used {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .hint-box {
+    margin-top: 12px;
+    background: rgba(107,124,77,0.15);
+    border-left: 3px solid var(--musgo);
+    padding: 12px 16px;
+    border-radius: 0 10px 10px 0;
+    color: #b8d4a0;
+    font-style: italic;
+    font-size: 0.92rem;
+    display: none;
+  }
+
+  .hint-box.visible { display: block; }
+
+  /* Controls row */
+  .controls-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .btn-reveal {
+    background: rgba(212,169,106,0.12);
+    border: 1px solid rgba(212,169,106,0.35);
+    color: var(--arena);
+    padding: 10px 22px;
+    border-radius: 25px;
+    font-family: 'Crimson Pro', serif;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-reveal:hover {
+    background: rgba(212,169,106,0.22);
+  }
+
+  .btn-nav {
+    background: linear-gradient(135deg, var(--acento), #a0622a);
+    color: var(--hueso);
+    border: none;
+    padding: 10px 28px;
+    border-radius: 25px;
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    cursor: pointer;
+    margin-left: auto;
+    box-shadow: 0 3px 14px rgba(193,125,60,0.35);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .btn-nav:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 20px rgba(193,125,60,0.45);
+  }
+
+  .btn-prev {
+    background: rgba(212,169,106,0.1);
+    border: 1px solid rgba(212,169,106,0.3);
+    color: var(--roca);
+    padding: 10px 20px;
+    border-radius: 25px;
+    font-family: 'Crimson Pro', serif;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-prev:hover { color: var(--arena); border-color: var(--arena); }
+
+  /* End screen */
+  .end-screen {
+    max-width: 600px;
+    margin: 0 auto;
+    text-align: center;
+    padding: 60px 30px;
+    display: none;
+  }
+
+  .end-screen.visible { display: block; }
+
+  .end-icon { font-size: 5rem; margin-bottom: 20px; }
+
+  .end-screen h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    color: var(--arena);
+    margin-bottom: 16px;
+  }
+
+  .end-score {
+    font-size: 4rem;
+    font-family: 'Playfair Display', serif;
+    color: var(--acento);
+    margin: 20px 0;
+  }
+
+  .end-msg {
+    color: var(--roca);
+    font-style: italic;
+    font-size: 1.1rem;
+    margin-bottom: 36px;
+    line-height: 1.6;
+  }
+
+  .btn-restart {
+    background: linear-gradient(135deg, var(--acento), #a0622a);
+    color: var(--hueso);
+    border: none;
+    padding: 14px 42px;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 4px 18px rgba(193,125,60,0.4);
+    transition: transform 0.2s;
+  }
+
+  .btn-restart:hover { transform: translateY(-2px); }
+
+  .timer-flex {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 24px;
+    gap: 12px;
+  }
+
+  @media (max-width: 500px) {
+    .rules-grid { grid-template-columns: 1fr; }
+    .question-card { padding: 24px 20px 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="strata-bg">
+
+  <!-- START SCREEN -->
+  <div class="start-screen" id="startScreen">
+    <span class="fossil-icon">🦴</span>
+    <h1>Fósiles:<br>¿Verdad o Mito?</h1>
+    <p class="subtitle">Quiz interactivo · I Medio OA 01–02</p>
+
+    <div class="rules-grid">
+      <div class="rule-chip"><span>⏱️</span> 2:30 por pregunta</div>
+      <div class="rule-chip"><span>👆</span> Haz clic en tu respuesta</div>
+      <div class="rule-chip"><span>📝</span> Anota en tu cuaderno</div>
+      <div class="rule-chip"><span>💡</span> 1 pista por pregunta</div>
+      <div class="rule-chip"><span>❓</span> 10 preguntas</div>
+      <div class="rule-chip"><span>👁</span> Revela al finalizar</div>
+    </div>
+
+    <button class="btn-start" id="btnStart">⚗️ Comenzar actividad</button>
+  </div>
+
+  <!-- QUIZ MAIN -->
+  <div class="quiz-main" id="quizMain">
+
+    <div class="quiz-header">
+      <div class="progress-info" id="progressInfo">Pregunta 1 de 10</div>
+      <div class="score-bar">
+        <div class="score-item correct">✓ <span id="scoreCorrect">0</span></div>
+        <div class="score-item wrong">✗ <span id="scoreWrong">0</span></div>
+        <div class="score-item">○ <span id="scorePending">10</span></div>
+      </div>
+    </div>
+
+    <div class="dots-row" id="dotsRow"></div>
+
+    <!-- Timer -->
+    <div class="timer-flex">
+      <div class="timer-ring-container">
+        <svg viewBox="0 0 90 90">
+          <circle class="timer-ring-bg" cx="45" cy="45" r="38"/>
+          <circle class="timer-ring-arc" id="timerArc" cx="45" cy="45" r="38"/>
+        </svg>
+        <div class="timer-display" id="timerDisplay">2:30</div>
+      </div>
+      <div class="timer-controls">
+        <button class="btn-timer" id="btnPause" title="Pausar">⏸</button>
+        <button class="btn-timer" id="btnReset" title="Reiniciar tiempo">↺</button>
+      </div>
+    </div>
+
+    <!-- Question Card -->
+    <div class="question-card" id="questionCard">
+      <div class="question-number" id="questionNumber">PREGUNTA 01</div>
+      <div class="question-text" id="questionText"></div>
+      <ul class="options-list" id="optionsList"></ul>
+
+      <div class="hint-area">
+        <button class="btn-hint" id="btnHint">💡 Ver pista</button>
+        <div class="hint-box" id="hintBox"></div>
+      </div>
+
+      <div class="controls-row">
+        <button class="btn-prev" id="btnPrev">← Anterior</button>
+        <button class="btn-reveal" id="btnReveal">👁 Revelar respuestas</button>
+        <button class="btn-nav" id="btnNext">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- END SCREEN -->
+  <div class="end-screen" id="endScreen">
+    <div class="end-icon">🏆</div>
+    <h2>¡Actividad completada!</h2>
+    <div class="end-score" id="endScore">0/10</div>
+    <p class="end-msg" id="endMsg">Excelente trabajo. Revisen juntos las respuestas correctas e intercambien cuadernos para la corrección grupal.</p>
+    <button class="btn-restart" id="btnRestart">🔄 Reiniciar actividad</button>
+  </div>
+
+</div>
+
+<script>
+// ── DATA ──
+const questions = [
+  {
+    text: "¿Cuál de las siguientes afirmaciones sobre los fósiles es CORRECTA?",
+    options: [
+      { label: "Un fósil es cualquier resto o señal de vida pasada preservada en roca sedimentaria", tag: "CORRECTA" },
+      { label: "Los fósiles solo se forman de organismos con partes duras como huesos o conchas", tag: "MITO" },
+      { label: "Un fósil siempre incluye tejidos blandos del organismo original", tag: "MITO" },
+      { label: "Solo los animales pueden fosilizarse; las plantas no dejan fósiles", tag: "MITO" }
+    ],
+    hint: "Piensa en huellas, madrigueras y otras 'señales' que no son restos del organismo."
+  },
+  {
+    text: "¿Qué proceso ocurre durante la PETRIFICACIÓN de un organismo?",
+    options: [
+      { label: "Los minerales del agua subterránea reemplazan gradualmente la materia orgánica del organismo", tag: "CORRECTA" },
+      { label: "El organismo se convierte directamente en roca por presión y calor extremos", tag: "MITO" },
+      { label: "Los tejidos blandos se conservan intactos dentro de una capa de minerales", tag: "SIMILAR" },
+      { label: "El organismo se deshidrata completamente y queda momificado en la roca", tag: "MITO" }
+    ],
+    hint: "Imagina que las moléculas del organismo son 'reemplazadas' una a una, como un puzzle."
+  },
+  {
+    text: "Un ICNOFÓSIL es:",
+    options: [
+      { label: "La traza o señal de actividad de un organismo, como huellas, madrigueras o marcas de alimentación", tag: "CORRECTA" },
+      { label: "Un fósil de organismos microscópicos como bacterias o algas antiguas", tag: "MITO" },
+      { label: "Un fósil preservado en hielo de la última glaciación", tag: "MITO" },
+      { label: "Un tipo de fósil solo presente en rocas ígneas", tag: "MITO" }
+    ],
+    hint: "El prefijo 'icno' viene del griego y significa 'huella' o 'rastro'."
+  },
+  {
+    text: "¿Cómo se conservan los organismos atrapados en ÁMBAR?",
+    options: [
+      { label: "La resina de árbol los recubre y sella completamente, impidiendo la descomposición por oxidación y bacterias", tag: "CORRECTA" },
+      { label: "El ámbar actúa como formol natural que momifica los tejidos del organismo", tag: "SIMILAR" },
+      { label: "El organismo queda petrificado al reaccionar químicamente con la resina", tag: "MITO" },
+      { label: "Solo se conservan sus partes duras; los tejidos blandos se desintegran igualmente", tag: "MITO" }
+    ],
+    hint: "Piensa en lo que hace la resina: es pegajosa y crea un ambiente hermético."
+  },
+  {
+    text: "¿Cuál es la diferencia entre un MOLDE y un CONTRAMOLDE fosilizado?",
+    options: [
+      { label: "El molde es la cavidad negativa que deja el organismo; el contramolde es el relleno positivo que reproduce su forma", tag: "CORRECTA" },
+      { label: "El molde conserva los tejidos; el contramolde conserva solo los huesos", tag: "MITO" },
+      { label: "Ambos son iguales, solo cambia el tipo de sedimento que los forma", tag: "MITO" },
+      { label: "El molde es tridimensional; el contramolde es siempre plano", tag: "MITO" }
+    ],
+    hint: "Piensa en hacer una escultura de yeso: primero haces el negativo (molde) y luego el positivo (contramolde)."
+  },
+  {
+    text: "¿Cuál de las siguientes condiciones FAVORECE la fosilización de un organismo?",
+    options: [
+      { label: "Que el organismo sea enterrado rápidamente en sedimentos finos, alejado del oxígeno", tag: "CORRECTA" },
+      { label: "Que el organismo muera en un bosque tropical húmedo con alta actividad bacteriana", tag: "MITO" },
+      { label: "Que el organismo tenga solo tejidos blandos, ya que se fósilizan más fácilmente", tag: "MITO" },
+      { label: "Que exista mucho oxígeno para que los tejidos se reemplacen por minerales rápidamente", tag: "MITO" }
+    ],
+    hint: "¿Qué impide la descomposición? Piensa en qué necesitan las bacterias para descomponer."
+  },
+  {
+    text: "¿Qué evidencia paleontológica importante se ha encontrado en el Desierto de Atacama, Chile?",
+    options: [
+      { label: "Fósiles de ictiosaurios y ballenas antiguas que prueban que esa zona estuvo bajo el mar", tag: "CORRECTA" },
+      { label: "Fósiles de dinosaurios terrestres de gran tamaño del período Jurásico", tag: "MITO" },
+      { label: "Restos de organismos de agua dulce que indican la existencia de un lago antiguo", tag: "MITO" },
+      { label: "Icnofósiles de mamíferos prehistóricos de la era Cenozoica", tag: "MITO" }
+    ],
+    hint: "Atacama hoy es desierto, pero los fósiles sugieren que su pasado fue muy diferente. ¿Qué tipo de ambiente?"
+  },
+  {
+    text: "¿Qué es el CERRO BALLENA en Chile y por qué es paleontológicamente importante?",
+    options: [
+      { label: "Un yacimiento fosilífero en la Región de Atacama con decenas de ballenas prehistóricas bien preservadas", tag: "CORRECTA" },
+      { label: "Una formación rocosa en Patagonia donde se encontraron los primeros huevos de dinosaurio de Sudamérica", tag: "MITO" },
+      { label: "Un sitio en la Región de Coquimbo famoso por icnofósiles de reptiles marinos del Triásico", tag: "MITO" },
+      { label: "Un cerro en la Región de Antofagasta donde se descubrió el primer fósil humano de Chile", tag: "MITO" }
+    ],
+    hint: "Su nombre lo dice todo: 'cerro' + 'ballena'. Está al norte de Chile, en zona costera antigua."
+  },
+  {
+    text: "¿Qué es el ATACAMATITAN CHILENSIS?",
+    options: [
+      { label: "Un saurópodo gigante (dinosaurio de cuello largo) descubierto en la Región de Atacama, uno de los más grandes de Sudamérica", tag: "CORRECTA" },
+      { label: "Un reptil marino del Cretácico encontrado en las costas del norte de Chile", tag: "MITO" },
+      { label: "Un mamífero prehistórico gigante similar al mamut, nativo de Chile", tag: "MITO" },
+      { label: "Un tiburón prehistórico gigante cuyos dientes se encontraron en el Desierto de Atacama", tag: "MITO" }
+    ],
+    hint: "Su nombre incluye 'titan', lo que sugiere su tamaño. También está en el nombre el grupo de dinosaurios al que pertenece."
+  },
+  {
+    text: "¿Qué proceso de fosilización ocurre cuando los tejidos de un organismo se transforman en una PELÍCULA DE CARBONO?",
+    options: [
+      { label: "Carbonización: los gases y líquidos escapan dejando solo un residuo de carbono que dibuja la silueta del organismo", tag: "CORRECTA" },
+      { label: "Mineralización: los minerales carbonatados reemplazan los tejidos orgánicos del organismo", tag: "SIMILAR" },
+      { label: "Compresión: la presión aplasta el organismo hasta reducirlo a una lámina de carbono puro", tag: "MITO" },
+      { label: "Oxidación: el oxígeno reacciona con los tejidos transformándolos en dióxido de carbono sólido", tag: "MITO" }
+    ],
+    hint: "Piensa en lo que le pasa a la madera cuando se quema muy lentamente sin llama: deja un residuo oscuro..."
+  }
+];
+
+// ── STATE ──
+let current = 0;
+let timerInterval = null;
+let timeLeft = 150; // 2:30
+let paused = false;
+let selectedAnswers = new Array(questions.length).fill(null);
+let scoreCorrect = 0;
+let scoreWrong = 0;
+
+const TOTAL_TIME = 150;
+const circumference = 2 * Math.PI * 38;
+
+// ── ELEMENTS ──
+const $ = id => document.getElementById(id);
+const startScreen  = $('startScreen');
+const quizMain     = $('quizMain');
+const endScreen    = $('endScreen');
+const questionCard = $('questionCard');
+const timerArc     = $('timerArc');
+const timerDisplay = $('timerDisplay');
+const hintBox      = $('hintBox');
+const btnHint      = $('btnHint');
+const btnReveal    = $('btnReveal');
+const btnNext      = $('btnNext');
+const btnPrev      = $('btnPrev');
+const btnPause     = $('btnPause');
+const btnReset     = $('btnReset');
+
+// ── TIMER ──
+function updateTimerDisplay() {
+  const m = Math.floor(timeLeft / 60);
+  const s = timeLeft % 60;
+  timerDisplay.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+  const ratio = timeLeft / TOTAL_TIME;
+  timerArc.style.strokeDasharray = circumference;
+  timerArc.style.strokeDashoffset = circumference * (1 - ratio);
+  timerArc.style.stroke = timeLeft <= 30 ? '#e07070' : 'var(--arena)';
+  timerDisplay.className = 'timer-display' + (timeLeft <= 30 ? ' low' : '');
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    if (!paused && timeLeft > 0) {
+      timeLeft--;
+      updateTimerDisplay();
+    }
+  }, 1000);
+}
+
+function resetTimer() {
+  timeLeft = TOTAL_TIME;
+  paused = false;
+  btnPause.textContent = '⏸';
+  updateTimerDisplay();
+  startTimer();
+}
+
+function pauseTimer() {
+  clearInterval(timerInterval);
+}
+
+// ── SCORE ──
+function updateScore() {
+  $('scoreCorrect').textContent = scoreCorrect;
+  $('scoreWrong').textContent   = scoreWrong;
+  $('scorePending').textContent = questions.length - scoreCorrect - scoreWrong;
+}
+
+// ── DOTS ──
+function buildDots() {
+  const row = $('dotsRow');
+  row.innerHTML = '';
+  questions.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === current ? ' active' : '') + (selectedAnswers[i] !== null ? ' answered' : '');
+    d.onclick = () => goTo(i);
+    row.appendChild(d);
+  });
+}
+
+// ── RENDER ──
+function renderQuestion() {
+  const q = questions[current];
+  $('progressInfo').textContent = `Pregunta ${current + 1} de ${questions.length}`;
+  $('questionNumber').textContent = `PREGUNTA ${String(current + 1).padStart(2,'0')}`;
+  $('questionText').textContent = q.text;
+
+  // Reset hint
+  hintBox.textContent = q.hint;
+  hintBox.classList.remove('visible');
+  btnHint.classList.remove('used');
+
+  // Reset reveal
+  questionCard.classList.remove('reveal-mode');
+  btnReveal.textContent = '👁 Revelar respuestas';
+
+  // Build options
+  const list = $('optionsList');
+  list.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D'];
+  q.options.forEach((opt, i) => {
+    const li = document.createElement('li');
+    li.className = 'option-item' + (selectedAnswers[current] === i ? ' selected' : '');
+    li.dataset.tag = opt.tag;
+    li.innerHTML = `<span class="option-letter">${letters[i]}</span><span>${opt.label}</span><span class="option-tag">${opt.tag}</span>`;
+    li.onclick = () => selectOption(i, li);
+    list.appendChild(li);
+  });
+
+  btnNext.textContent = current < questions.length - 1 ? 'Siguiente →' : 'Finalizar ✓';
+  btnPrev.style.visibility = current === 0 ? 'hidden' : 'visible';
+
+  buildDots();
+  resetTimer();
+
+  questionCard.style.animation = 'none';
+  questionCard.offsetHeight;
+  questionCard.style.animation = 'slideIn 0.5s cubic-bezier(0.22, 1, 0.36, 1)';
+}
+
+// ── SELECT OPTION ──
+function selectOption(idx, el) {
+  if (questionCard.classList.contains('reveal-mode')) return;
+  const wasSelected = selectedAnswers[current] === idx;
+
+  // Update score tracking
+  const prev = selectedAnswers[current];
+  const correctIdx = questions[current].options.findIndex(o => o.tag === 'CORRECTA');
+
+  if (prev !== null) {
+    if (prev === correctIdx) scoreCorrect--;
+    else scoreWrong--;
+  }
+
+  if (wasSelected) {
+    selectedAnswers[current] = null;
+  } else {
+    selectedAnswers[current] = idx;
+    if (idx === correctIdx) scoreCorrect++;
+    else scoreWrong++;
+  }
+
+  updateScore();
+
+  document.querySelectorAll('.option-item').forEach((li, i) => {
+    li.classList.toggle('selected', !wasSelected && i === idx);
+  });
+}
+
+// ── NAVIGATE ──
+function goTo(idx) {
+  pauseTimer();
+  current = idx;
+  renderQuestion();
+}
+
+// ── EVENTS ──
+btnPause.onclick = () => {
+  paused = !paused;
+  btnPause.textContent = paused ? '▶' : '⏸';
+};
+
+btnReset.onclick = resetTimer;
+
+btnHint.onclick = () => {
+  if (!btnHint.classList.contains('used')) {
+    hintBox.classList.add('visible');
+    btnHint.classList.add('used');
+  }
+};
+
+btnReveal.onclick = () => {
+  questionCard.classList.toggle('reveal-mode');
+  const revealed = questionCard.classList.contains('reveal-mode');
+  btnReveal.textContent = revealed ? '🙈 Ocultar respuestas' : '👁 Revelar respuestas';
+
+  document.querySelectorAll('.option-item').forEach(item => {
+    item.classList.remove('reveal-correct', 'reveal-myth', 'reveal-similar');
+    if (revealed) {
+      const tag = item.dataset.tag;
+      if (tag === 'CORRECTA') item.classList.add('reveal-correct');
+      else if (tag === 'MITO')    item.classList.add('reveal-myth');
+      else                        item.classList.add('reveal-similar');
+    }
+  });
+};
+
+btnNext.onclick = () => {
+  pauseTimer();
+  if (current < questions.length - 1) {
+    current++;
+    renderQuestion();
+  } else {
+    showEnd();
+  }
+};
+
+btnPrev.onclick = () => {
+  if (current > 0) {
+    pauseTimer();
+    current--;
+    renderQuestion();
+  }
+};
+
+$('btnStart').onclick = () => {
+  startScreen.style.display = 'none';
+  quizMain.classList.add('visible');
+  renderQuestion();
+};
+
+$('btnRestart').onclick = () => {
+  current = 0;
+  selectedAnswers = new Array(questions.length).fill(null);
+  scoreCorrect = 0; scoreWrong = 0;
+  updateScore();
+  endScreen.classList.remove('visible');
+  quizMain.classList.add('visible');
+  renderQuestion();
+};
+
+// ── END ──
+function showEnd() {
+  pauseTimer();
+  quizMain.classList.remove('visible');
+  endScreen.classList.add('visible');
+  $('endScore').textContent = `${scoreCorrect}/${questions.length}`;
+  let msg;
+  if (scoreCorrect >= 8)      msg = "¡Excelente! Dominas los conceptos de fosilización. Revisen juntos las respuestas e intercambien cuadernos para corrección grupal.";
+  else if (scoreCorrect >= 5) msg = "Buen trabajo. Hay algunos conceptos que vale la pena repasar. Revisen juntos las respuestas e intercambien cuadernos.";
+  else                         msg = "Sigue practicando. Revisen detalladamente cada respuesta con tu profesor/a. ¡Puedes mejorar!";
+  $('endMsg').textContent = msg;
+}
+
+// ── INIT ──
+timerArc.style.strokeDasharray = circumference;
+updateTimerDisplay();
+updateScore();
+</script>
+</body>
+</html>
